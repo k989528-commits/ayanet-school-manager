@@ -1,14 +1,14 @@
 
 {
-  "id": "/ayanet-school-manager/",
-  "name": "AYANET Exam Manager",
-  "short_name": "AYANET Exams",
-  "description": "AYANET Exam Manager – Manage learners, examinations, marks and school results.",
-  "start_url": "/ayanet-school-manager/exam-manager.html",
-  "scope": "/ayanet-school-manager/",
-  "display": "standalone",
-  "orientation": "any",
   "background_color": "#f1f4f8",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "AYANET Exam Manager",
+  "orientation": "any",
+  "scope": "/ayanet-school-manager/",
+  "short_name": "AYANET Exams",
+  "start_url": "/ayanet-school-manager/exam-manager.html",
   "theme_color": "#10264b",
-  "dir": "ltr"
+  "id": "/ayanet-school-manager/",
+  "description": "AYANET Exam Manager – Manage learners, examinations, marks and school results."
 }

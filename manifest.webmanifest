@@ -1,4 +1,3 @@
-
 {
   "background_color": "#f1f4f8",
   "dir": "ltr",
@@ -10,5 +9,5 @@
   "start_url": "/ayanet-school-manager/exam-manager.html",
   "theme_color": "#10264b",
   "id": "/ayanet-school-manager/",
-  "description": "AYANET Exam Manager – Manage learners, examinations, marks and school results."
+  "description": "AYANET Exam Manager – Manage learners, classes, subjects, examinations, marks, grades and school results with ease."
 }

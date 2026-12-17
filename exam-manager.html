@@ -19,7 +19,7 @@ h2{color:var(--navy);margin-top:0}
 h3{color:var(--navy)}
 label{display:block;font-weight:bold;margin:10px 0 6px}
 input,select,textarea{width:100%;padding:11px;border:2px solid var(--line);border-radius:5px;background:white;font:inherit}
-textarea{min-height:110px}
+textarea{min-height:90px}
 button{border:0;border-radius:6px;padding:11px 15px;background:var(--navy);color:white;font-weight:bold;cursor:pointer;margin:4px}
 button.gold{background:var(--gold)}
 button.light{background:#e8edf5;color:var(--navy)}
@@ -50,20 +50,9 @@ td.name{text-align:left;min-width:180px}
 .hidden{display:none!important}
 .actions{display:flex;flex-wrap:wrap;gap:5px}
 .section-title{border-bottom:3px solid var(--gold);padding-bottom:9px}
-@media(max-width:600px){
- header h1{font-size:21px}
- .card{padding:12px}
- .tile{min-height:95px;padding:12px}
-}
-@media print{
- header,.tabs,button,.no-print,#message{display:none!important}
- body{background:white}
- .card{box-shadow:none;border:0;padding:0}
- .panel{display:block!important}
- .table-wrap{overflow:visible}
- table{min-width:0;font-size:10px}
- th,td{padding:4px}
-}
+.asset-preview{max-width:150px;max-height:100px;object-fit:contain;display:block;margin:8px 0}
+@media(max-width:600px){header h1{font-size:21px}.card{padding:12px}.tile{min-height:95px;padding:12px}}
+@media print{header,.tabs,button,.no-print,#message{display:none!important}body{background:white}.card{box-shadow:none;border:0;padding:0}.panel{display:block!important}.table-wrap{overflow:visible}table{min-width:0;font-size:10px}th,td{padding:4px}}
 </style>
 </head>
 <body>
@@ -89,7 +78,6 @@ td.name{text-align:left;min-width:180px}
 </section>
 
 <section id="app" class="hidden">
-
 <div class="card">
 <div class="row">
 <div><label>School</label><div id="schoolName"><strong>Loading...</strong></div></div>
@@ -111,6 +99,7 @@ td.name{text-align:left;min-width:180px}
 <button data-tab="marks">Enter Marks</button>
 <button data-tab="results">Results</button>
 <button data-tab="projects">Projects</button>
+<button data-tab="settings">Slip Settings</button>
 </nav>
 
 <section id="dashboard" class="panel active card">
@@ -122,9 +111,9 @@ td.name{text-align:left;min-width:180px}
 <button class="tile" data-open="learners"><span class="emoji">👨‍🎓</span>Learners<small>Names and assessment numbers</small></button>
 <button class="tile" data-open="exams"><span class="emoji">📝</span>Examinations<small>Create examinations</small></button>
 <button class="tile" data-open="marks"><span class="emoji">🔢</span>Enter Marks<small>Square marks boxes</small></button>
-<button class="tile" data-open="results"><span class="emoji">🏆</span>Generate Results<small>Totals and positions</small></button>
+<button class="tile" data-open="results"><span class="emoji">🏆</span>Generate Results<small>Totals, positions and slips</small></button>
 <button class="tile" data-open="projects"><span class="emoji">📋</span>Projects<small>Separate project assessments</small></button>
-<button class="tile" data-open="results"><span class="emoji">🖨️</span>Print / PDF<small>Print examination results</small></button>
+<button class="tile" data-open="settings"><span class="emoji">🖨️</span>Slip Settings<small>School logo and stamp</small></button>
 </div>
 <div class="row" style="margin-top:16px">
 <div class="stat"><strong id="classCount">0</strong>Classes</div>
@@ -139,14 +128,8 @@ td.name{text-align:left;min-width:180px}
 <p>Add your classes here. Grade 1 to Grade 9 are supported.</p>
 <form id="classForm">
 <div class="row">
-<div><label>Class name</label>
-<select id="newClass" required>
-<option value="">Choose class</option>
-<option>Grade 1</option><option>Grade 2</option>
-<option>Grade 3</option><option>Grade 4</option>
-<option>Grade 5</option><option>Grade 6</option>
-<option>Grade 7</option><option>Grade 8</option>
-<option>Grade 9</option>
+<div><label>Class name</label><select id="newClass" required><option value="">Choose class</option>
+<option>Grade 1</option><option>Grade 2</option><option>Grade 3</option><option>Grade 4</option><option>Grade 5</option><option>Grade 6</option><option>Grade 7</option><option>Grade 8</option><option>Grade 9</option>
 </select></div>
 <div><label>Stream (optional)</label><input id="newStream" placeholder="Example: East"></div>
 <div><label>Academic year</label><input id="classYear" type="number" value="2026"></div>
@@ -189,6 +172,8 @@ td.name{text-align:left;min-width:180px}
 <div><label>Examination name</label><input id="examName" required placeholder="End Term 3 Examination"></div>
 <div><label>Term</label><select id="term"><option>Term 1</option><option>Term 2</option><option>Term 3</option></select></div>
 <div><label>Examination date</label><input id="examDate" type="date"></div>
+<div><label>Opening date</label><input id="openingDate" type="date"></div>
+<div><label>Closing date</label><input id="closingDate" type="date"></div>
 </div>
 <button class="gold">CREATE EXAMINATION</button>
 </form>
@@ -196,18 +181,14 @@ td.name{text-align:left;min-width:180px}
 <div><label>Choose examination</label><select id="examSelect"></select></div>
 <div><label>Subjects available</label><div id="subjectList" class="stat">Loading...</div></div>
 </div>
+<p class="small" id="examDatesDisplay"></p>
 </section>
 
 <section id="marks" class="panel card">
 <h2 class="section-title">🔢 ENTER EXAMINATION MARKS</h2>
 <p>Each learner and each subject has its own square box. Leave unmarked subjects blank.</p>
-<div class="actions">
-<button class="light" id="buildMarks">LOAD MARKS GRID</button>
-<button class="gold" id="saveMarks">SAVE ALL MARKS</button>
-</div>
-<div class="table-wrap">
-<table><thead id="marksHead"></thead><tbody id="marksBody"></tbody></table>
-</div>
+<div class="actions"><button class="light" id="buildMarks">LOAD MARKS GRID</button><button class="gold" id="saveMarks">SAVE ALL MARKS</button></div>
+<div class="table-wrap"><table><thead id="marksHead"></thead><tbody id="marksBody"></tbody></table></div>
 </section>
 
 <section id="results" class="panel card">
@@ -216,10 +197,25 @@ td.name{text-align:left;min-width:180px}
 <div class="actions">
 <button class="gold" id="generateResults">GENERATE RESULTS</button>
 <button class="light" id="downloadResults">DOWNLOAD RESULTS CSV</button>
-<button class="light" id="printResults">PRINT / SAVE PDF</button>
+<button class="light" id="printResults">PRINT CLASS RESULTS</button>
 </div>
 <div id="resultTitle"></div>
 <div class="table-wrap"><table><thead id="resultHead"></thead><tbody id="resultBody"></tbody></table></div>
+
+<div class="card no-print" style="margin-top:18px">
+<h3>INDIVIDUAL LEARNER RESULTS SLIP</h3>
+<label>Select learner</label>
+<select id="slipLearner"></select>
+<div class="row">
+<div><label>Class teacher's remarks</label><textarea id="teacherRemark" placeholder="Enter class teacher's remarks"></textarea></div>
+<div><label>Headteacher's remarks</label><textarea id="headRemark" placeholder="Enter headteacher's remarks"></textarea></div>
+</div>
+<div class="actions">
+<button class="gold" id="makeSlip">GENERATE INDIVIDUAL SLIP</button>
+<button class="light" id="printAllSlips">PRINT ALL INDIVIDUAL SLIPS</button>
+</div>
+<div id="slipPreview"></div>
+</div>
 </section>
 
 <section id="projects" class="panel card">
@@ -244,7 +240,28 @@ td.name{text-align:left;min-width:180px}
 <div class="table-wrap"><table><thead id="projectHead"></thead><tbody id="projectBody"></tbody></table></div>
 </section>
 
+<section id="settings" class="panel card">
+<h2 class="section-title">⚙️ RESULTS SLIP SETTINGS</h2>
+<p>Upload your school's logo and official stamp. They will appear on printed results slips on this browser.</p>
+<div class="row">
+<div>
+<label>School logo</label><input type="file" id="logoFile" accept="image/*">
+<img id="logoPreview" class="asset-preview" alt="School logo preview">
+</div>
+<div>
+<label>School stamp</label><input type="file" id="stampFile" accept="image/*">
+<img id="stampPreview" class="asset-preview" alt="School stamp preview">
+</div>
+</div>
+<div class="row">
+<div><label>School name on slip</label><input id="slipSchoolName" value="NONTOTO COMPREHENSIVE SCHOOL"></div>
+<div><label>School motto (optional)</label><input id="schoolMotto" placeholder="Your school motto"></div>
+</div>
+<p class="small">Performance scale currently used: EE 80–100, ME 50–79, AE 20–49, BE 0–19. Confirm that this matches your school's official grading policy.</p>
+<button class="gold" id="saveSlipSettings">SAVE SLIP SETTINGS</button>
 </section>
+</section>
+
 <footer class="small" style="text-align:center;padding:18px">AYANET School Manager · Nontoto Comprehensive School</footer>
 </main>
 
@@ -254,6 +271,7 @@ const SUPABASE_KEY="sb_publishable_tItrrAg_q9xSCskecgc5Jg_bJkxsOiu";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let schoolId=null,classRows=[],learners=[],subjects=[],exams=[],projects=[],resultRows=[];
+let schoolRecord=null,logoData="",stampData="";
 
 const $=id=>document.getElementById(id);
 function msg(t,err=false){$("message").textContent=t;$("message").className="notice"+(err?" error":"");}
@@ -261,7 +279,24 @@ function clearMsg(){$("message").className="notice hidden";}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function activeClass(){return $("classSelect").value;}
 function selectedExam(){return $("examSelect").value;}
-
+function assetKey(type){return "ayanet_exam_"+type+"_"+schoolId;}
+function loadAssets(){
+try{logoData=localStorage.getItem(assetKey("logo"))||"";stampData=localStorage.getItem(assetKey("stamp"))||"";}catch(e){}
+$("logoPreview").src=logoData;$("stampPreview").src=stampData;
+}
+function readImage(file,type){
+if(!file)return;
+if(!file.type.startsWith("image/")){msg("Please choose an image file.",true);return;}
+if(file.size>2*1024*1024){msg("Please use an image smaller than 2MB.",true);return;}
+const reader=new FileReader();
+reader.onload=()=>{
+if(type==="logo"){logoData=reader.result;$("logoPreview").src=logoData;}
+else{stampData=reader.result;$("stampPreview").src=stampData;}
+try{localStorage.setItem(assetKey(type),reader.result);msg(type==="logo"?"School logo uploaded and saved.":"School stamp uploaded and saved.");}
+catch(e){msg("Image could not be saved in this browser. Try a smaller image.",true);}
+};
+reader.readAsDataURL(file);
+}
 function tab(name){
 document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));
 document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===name));
@@ -275,24 +310,23 @@ clearMsg();
 const {data:{session},error}=await db.auth.getSession();
 if(error)throw error;
 if(!session){$("loginCard").classList.remove("hidden");return;}
-$("loginCard").classList.add("hidden");
-$("app").classList.remove("hidden");
-
+$("loginCard").classList.add("hidden");$("app").classList.remove("hidden");
 const {data:members,error:me}=await db.from("school_members")
 .select("school_id,role,active").eq("user_id",session.user.id).eq("active",true);
 if(me)throw me;
 const membership=(members||[]).find(m=>["owner","headteacher","exam_officer","teacher"].includes(m.role));
 if(!membership)throw new Error("This account is not connected to an active school.");
 schoolId=membership.school_id;
-
 const {data:school,error:se}=await db.from("schools")
 .select("id,school_name,status").eq("id",schoolId).single();
 if(se)throw se;
 if(school.status!=="approved")throw new Error("This school is not approved yet.");
+schoolRecord=school;
 $("schoolName").textContent=school.school_name;
+$("slipSchoolName").value=school.school_name||"NONTOTO COMPREHENSIVE SCHOOL";
+loadAssets();
 await loadClasses();
 }
-
 async function loadClasses(){
 const {data,error}=await db.from("school_classes")
 .select("id,class_name,stream,academic_year").eq("school_id",schoolId).order("class_name");
@@ -304,127 +338,104 @@ if(classRows.some(c=>c.id===previous))$("classSelect").value=previous;
 $("classRows").innerHTML=classRows.map(c=>`<tr><td>${esc(c.class_name)}</td><td>${esc(c.stream||"")}</td><td>${esc(c.academic_year||"")}</td></tr>`).join("");
 $("classCount").textContent=classRows.length;
 if(!classRows.length)throw new Error("Add a class first.");
-await loadSubjects();
-await loadLearners();
-await loadExams();
-await loadProjects();
+await loadSubjects();await loadLearners();await loadExams();await loadProjects();
 }
-
 async function loadSubjects(){
-const {data,error}=await db.from("school_subjects")
-.select("id,subject_name,subject_code,active").eq("school_id",schoolId).eq("active",true).order("subject_name");
+const {data,error}=await db.from("school_subjects").select("id,subject_name,subject_code,active")
+.eq("school_id",schoolId).eq("active",true).order("subject_name");
 if(error)throw error;
-subjects=data||[];
-$("subjectCount").textContent=subjects.length;
+subjects=data||[];$("subjectCount").textContent=subjects.length;
 $("subjectRows").innerHTML=subjects.map(s=>`<tr><td>${esc(s.subject_name)}</td><td>${esc(s.subject_code||"")}</td><td>Active</td></tr>`).join("");
 $("subjectList").innerHTML=`<strong>${subjects.length}</strong><span class="small">${subjects.map(s=>esc(s.subject_name)).join(", ")||"No subjects yet"}</span>`;
 $("projectSubject").innerHTML=subjects.map(s=>`<option value="${s.id}">${esc(s.subject_name)}</option>`).join("");
 }
-
 async function loadLearners(){
-const {data,error}=await db.from("school_learners")
-.select("id,admission_number,full_name,active").eq("school_id",schoolId).eq("class_id",activeClass()).order("full_name");
+const {data,error}=await db.from("school_learners").select("id,admission_number,full_name,active")
+.eq("school_id",schoolId).eq("class_id",activeClass()).order("full_name");
 if(error)throw error;
 learners=data||[];
 $("learnerCount").textContent=learners.length+" learners in selected class.";
 $("learnerCountStat").textContent=learners.length;
 $("learnerRows").innerHTML=learners.map(l=>`<tr><td>${esc(l.admission_number)}</td><td>${esc(l.full_name)}</td><td>${l.active?"Active":"Inactive"}</td></tr>`).join("");
+$("slipLearner").innerHTML=learners.map(l=>`<option value="${l.id}">${esc(l.full_name)} — ${esc(l.admission_number)}</option>`).join("");
 }
-
 async function loadExams(){
 const {data,error}=await db.from("school_exams")
-.select("id,exam_name,academic_year,term,exam_date")
+.select("id,exam_name,academic_year,term,exam_date,opening_date,closing_date")
 .eq("school_id",schoolId).eq("class_id",activeClass()).order("created_at",{ascending:false});
 if(error)throw error;
 exams=data||[];
 $("examSelect").innerHTML=exams.map(e=>`<option value="${e.id}">${esc(e.exam_name)} · ${e.academic_year} · ${esc(e.term)}</option>`).join("");
 $("examCount").textContent=exams.length;
+showExamDates();
 }
-
+function showExamDates(){
+const e=exams.find(x=>x.id===selectedExam());
+$("examDatesDisplay").textContent=e?`Opening: ${e.opening_date||"Not entered"} | Closing: ${e.closing_date||"Not entered"} | Exam date: ${e.exam_date||"Not entered"}`:"No examination selected.";
+}
 async function loadProjects(){
-const {data,error}=await db.from("school_projects")
-.select("id,project_name,academic_year,term,subject_id")
+const {data,error}=await db.from("school_projects").select("id,project_name,academic_year,term,subject_id")
 .eq("school_id",schoolId).eq("class_id",activeClass()).order("created_at",{ascending:false});
 if(error)throw error;
 projects=data||[];
 $("projectSelect").innerHTML=projects.map(p=>`<option value="${p.id}">${esc(p.project_name)} · ${p.academic_year} · ${esc(p.term)}</option>`).join("");
 }
-
 $("loginForm").onsubmit=async e=>{
 e.preventDefault();
-try{
-msg("Signing in...");
+try{msg("Signing in...");
 const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
-if(error)throw error;
-await start();msg("Signed in successfully.");
+if(error)throw error;await start();msg("Signed in successfully.");
 }catch(x){msg(x.message,true);}
 };
-
 $("logout").onclick=async()=>{await db.auth.signOut();location.reload();};
-
-$("reload").onclick=async()=>{
-try{await loadClasses();msg("School information refreshed.");}
-catch(e){msg(e.message,true);}
-};
-
+$("reload").onclick=async()=>{try{await loadClasses();msg("School information refreshed.");}catch(e){msg(e.message,true);}};
 $("classSelect").onchange=async()=>{
-try{
-await loadLearners();await loadExams();await loadProjects();
+try{await loadLearners();await loadExams();await loadProjects();
 $("marksHead").innerHTML="";$("marksBody").innerHTML="";
 $("resultHead").innerHTML="";$("resultBody").innerHTML="";
 $("projectHead").innerHTML="";$("projectBody").innerHTML="";
+$("slipPreview").innerHTML="";
 }catch(e){msg(e.message,true);}
 };
+$("examSelect").onchange=showExamDates;
 
 $("classForm").onsubmit=async e=>{
 e.preventDefault();
 try{
-const name=$("newClass").value;
-const year=Number($("classYear").value);
+const name=$("newClass").value,year=Number($("classYear").value);
 if(!name)throw new Error("Choose a class.");
-if(classRows.some(c=>c.class_name===name&&c.stream===($("newStream").value.trim()||null)&&Number(c.academic_year)===year))
-throw new Error("This class already exists.");
-const {error}=await db.from("school_classes").insert({
-school_id:schoolId,class_name:name,
-stream:$("newStream").value.trim()||null,
-academic_year:year
-});
+const stream=$("newStream").value.trim()||null;
+if(classRows.some(c=>c.class_name===name&&c.stream===stream&&Number(c.academic_year)===year))throw new Error("This class already exists.");
+const {error}=await db.from("school_classes").insert({school_id:schoolId,class_name:name,stream,academic_year:year});
 if(error)throw error;
 $("classForm").reset();$("classYear").value=$("year").value;
 await loadClasses();msg("Class saved successfully.");
 }catch(x){msg(x.message,true);}
 };
-
 $("subjectForm").onsubmit=async e=>{
 e.preventDefault();
 try{
-const name=$("newSubject").value.trim();
-const code=$("subjectCode").value.trim()||null;
+const name=$("newSubject").value.trim(),code=$("subjectCode").value.trim()||null;
 if(!name)throw new Error("Enter a subject name.");
-if(subjects.some(s=>s.subject_name.toLowerCase()===name.toLowerCase()))
-throw new Error("This subject is already saved.");
-const {error}=await db.from("school_subjects").insert({
-school_id:schoolId,subject_name:name,subject_code:code,active:true
-});
+if(subjects.some(s=>s.subject_name.toLowerCase()===name.toLowerCase()))throw new Error("This subject is already saved.");
+const {error}=await db.from("school_subjects").insert({school_id:schoolId,subject_name:name,subject_code:code,active:true});
 if(error)throw error;
-$("subjectForm").reset();await loadSubjects();
-msg("Subject saved successfully. It is now available for examinations.");
+$("subjectForm").reset();await loadSubjects();msg("Subject saved successfully.");
 }catch(x){msg(x.message,true);}
 };
-
 $("saveLearners").onclick=async()=>{
 try{
 const lines=$("learnerPaste").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
 if(!lines.length)throw new Error("Paste at least one learner.");
 const existing=new Set(learners.map(l=>String(l.admission_number).toLowerCase()));
 const rows=lines.map((line,i)=>{
-if(line.includes("\t"))throw new Error("Line "+(i+1)+" contains extra columns. Paste only Name | Assessment Number.");
+if(line.includes("\t"))throw new Error("Line "+(i+1)+" contains extra columns. Use Name | Assessment Number.");
 const parts=line.split("|");
-if(parts.length>2)throw new Error("Line "+(i+1)+" has too many columns. Use Name | Assessment Number.");
+if(parts.length>2)throw new Error("Line "+(i+1)+" has too many columns.");
 const name=(parts[0]||"").trim();
 const admission=(parts[1]||"").trim()||`AUTO-${activeClass().slice(0,8)}-${Date.now().toString().slice(-6)}-${i+1}`;
 if(!name||name.length<3)throw new Error("Check learner name on line "+(i+1));
-if(/maths|science|kisw|english|total|position|names/i.test(name))throw new Error("This looks like a marksheet heading or subject, not a learner name. Check line "+(i+1));
+if(/maths|science|kisw|english|total|position|names/i.test(name))throw new Error("This looks like a marksheet heading. Check line "+(i+1));
 if(existing.has(admission.toLowerCase()))throw new Error("Assessment number already exists: "+admission);
 existing.add(admission.toLowerCase());
 return{school_id:schoolId,class_id:activeClass(),admission_number:admission,full_name:name,active:true};
@@ -432,28 +443,24 @@ return{school_id:schoolId,class_id:activeClass(),admission_number:admission,full
 msg("Saving learners...");
 const {error}=await db.from("school_learners").insert(rows);
 if(error)throw error;
-$("learnerPaste").value="";
-await loadLearners();msg(rows.length+" learners saved successfully.");
+$("learnerPaste").value="";await loadLearners();msg(rows.length+" learners saved successfully.");
 }catch(e){msg(e.message,true);}
 };
-
 $("loadLearners").onclick=()=>loadLearners().then(()=>msg("Learners refreshed.")).catch(e=>msg(e.message,true));
 
 $("examForm").onsubmit=async e=>{
 e.preventDefault();
 try{
 if(!subjects.length)throw new Error("Please add subjects in the Subjects section first.");
+const opening=$("openingDate").value||null,closing=$("closingDate").value||null;
+if(opening&&closing&&closing<opening)throw new Error("Closing date cannot be earlier than opening date.");
 const {error}=await db.from("school_exams").insert({
-school_id:schoolId,class_id:activeClass(),
-exam_name:$("examName").value.trim(),
-academic_year:Number($("year").value),
-term:$("term").value,
-assessment_mode:"marks",
-exam_date:$("examDate").value||null
+school_id:schoolId,class_id:activeClass(),exam_name:$("examName").value.trim(),
+academic_year:Number($("year").value),term:$("term").value,assessment_mode:"marks",
+exam_date:$("examDate").value||null,opening_date:opening,closing_date:closing
 });
 if(error)throw error;
-$("examForm").reset();await loadExams();
-msg("Examination created successfully.");
+$("examForm").reset();await loadExams();msg("Examination created successfully.");
 }catch(x){msg(x.message,true);}
 };
 
@@ -463,79 +470,161 @@ const examId=selectedExam();
 if(!examId)throw new Error("Create or select an examination first.");
 if(!learners.length)throw new Error("No learners found in this class.");
 if(!subjects.length)throw new Error("Add subjects first.");
-const {data:existing,error}=await db.from("school_marks")
-.select("learner_id,subject_id,numerical_mark")
+const {data:existing,error}=await db.from("school_marks").select("learner_id,subject_id,numerical_mark")
 .eq("school_id",schoolId).eq("exam_id",examId);
 if(error)throw error;
 const map=new Map((existing||[]).map(m=>[m.learner_id+"_"+m.subject_id,m.numerical_mark]));
 $("marksHead").innerHTML="<tr><th>Assessment Number</th><th>Learner Name</th>"+subjects.map(s=>`<th>${esc(s.subject_name)}</th>`).join("")+"</tr>";
-$("marksBody").innerHTML=learners.map(l=>`<tr data-learner="${l.id}">
-<td>${esc(l.admission_number)}</td><td class="name">${esc(l.full_name)}</td>`+
-subjects.map(s=>{
-const v=map.get(l.id+"_"+s.id);
-return `<td><input type="number" min="0" max="100" step="0.01" data-subject="${s.id}" value="${v===null||v===undefined?"":v}" aria-label="${esc(l.full_name)} ${esc(s.subject_name)}"></td>`;
-}).join("")+"</tr>").join("");
+$("marksBody").innerHTML=learners.map(l=>`<tr data-learner="${l.id}"><td>${esc(l.admission_number)}</td><td class="name">${esc(l.full_name)}</td>`+
+subjects.map(s=>{const v=map.get(l.id+"_"+s.id);return `<td><input type="number" min="0" max="100" step="0.01" data-subject="${s.id}" value="${v===null||v===undefined?"":v}" aria-label="${esc(l.full_name)} ${esc(s.subject_name)}"></td>`;}).join("")+"</tr>").join("");
 msg("Marks grid loaded. Enter marks in the square boxes and save.");
 }catch(e){msg(e.message,true);}
 };
-
 $("saveMarks").onclick=async()=>{
 try{
-const examId=selectedExam();
-if(!examId)throw new Error("Select an examination.");
+const examId=selectedExam();if(!examId)throw new Error("Select an examination.");
 const rows=[];
 document.querySelectorAll("#marksBody tr").forEach(tr=>{
 tr.querySelectorAll("input").forEach(inp=>{
 const val=inp.value.trim();
-if(val!==""){
-const n=Number(val);
-if(!Number.isFinite(n)||n<0||n>100)throw new Error("Marks must be between 0 and 100.");
-rows.push({school_id:schoolId,exam_id:examId,learner_id:tr.dataset.learner,subject_id:inp.dataset.subject,numerical_mark:n});
-}
+if(val!==""){const n=Number(val);if(!Number.isFinite(n)||n<0||n>100)throw new Error("Marks must be between 0 and 100.");
+rows.push({school_id:schoolId,exam_id:examId,learner_id:tr.dataset.learner,subject_id:inp.dataset.subject,numerical_mark:n});}
 });
 });
 if(!rows.length)throw new Error("No marks entered.");
 const {error}=await db.from("school_marks").upsert(rows,{onConflict:"exam_id,learner_id,subject_id"});
-if(error)throw error;
-msg(rows.length+" subject marks saved successfully.");
+if(error)throw error;msg(rows.length+" subject marks saved successfully.");
 }catch(e){msg(e.message,true);}
 };
 
+function grade(mark){
+if(mark===null||mark===undefined)return{level:"—",meaning:"Not entered",points:""};
+if(mark>=80)return{level:"EE",meaning:"Exceeding Expectation",points:4};
+if(mark>=50)return{level:"ME",meaning:"Meeting Expectation",points:3};
+if(mark>=20)return{level:"AE",meaning:"Approaching Expectation",points:2};
+return{level:"BE",meaning:"Below Expectation",points:1};
+}
 async function computeResults(){
-const examId=selectedExam();
-if(!examId)throw new Error("Select an examination.");
-const {data,error}=await db.from("school_marks")
-.select("learner_id,subject_id,numerical_mark")
+const examId=selectedExam();if(!examId)throw new Error("Select an examination.");
+const {data,error}=await db.from("school_marks").select("learner_id,subject_id,numerical_mark")
 .eq("school_id",schoolId).eq("exam_id",examId);
 if(error)throw error;
 const by=new Map((data||[]).map(m=>[m.learner_id+"_"+m.subject_id,m.numerical_mark]));
 const rows=learners.map(l=>{
-let total=0,count=0;
+let total=0,count=0,points=0;
 const marks=subjects.map(s=>{
 const v=by.get(l.id+"_"+s.id);
-if(v!==null&&v!==undefined){total+=Number(v);count++;return Number(v);}
+if(v!==null&&v!==undefined){const n=Number(v);total+=n;count++;points+=grade(n).points;return n;}
 return null;
 });
-return{learner:l,marks,total,count};
+return{learner:l,marks,total,count,points,average:count?total/count:0};
 }).filter(r=>r.count>0);
 rows.sort((a,b)=>b.total-a.total||a.learner.full_name.localeCompare(b.learner.full_name));
 let previous=null,rank=0;
 rows.forEach((r,i)=>{if(previous===null||r.total!==previous)rank=i+1;r.position=rank;previous=r.total;});
 return rows;
 }
-
+function overallGrade(r){
+if(!r||!r.count)return{level:"—",meaning:"No marks"};
+const avg=r.average;
+return grade(avg);
+}
+function selectedExamRecord(){return exams.find(e=>e.id===selectedExam());}
+function classLabel(){
+const c=classRows.find(c=>c.id===activeClass());
+return c?[c.class_name,c.stream].filter(Boolean).join(" - "):"";
+}
+function schoolTitle(){return $("slipSchoolName").value.trim()||schoolRecord?.school_name||"SCHOOL";}
+function makeSlipHTML(r){
+const exam=selectedExamRecord()||{};
+const overall=overallGrade(r);
+const subjectRows=subjects.map((s,i)=>{
+const m=r.marks[i],g=grade(m);
+return `<tr><td>${esc(s.subject_name)}</td><td>${m===null?"—":Number(m).toFixed(1)}</td><td>${g.level}</td><td>${g.meaning}</td><td>${g.points}</td></tr>`;
+}).join("");
+const issued=new Date().toLocaleDateString("en-GB");
+const logo=logoData?`<img class="logo" src="${logoData}" alt="School logo">`:"";
+const stamp=stampData?`<img class="stamp" src="${stampData}" alt="School stamp">`:"";
+const motto=$("schoolMotto").value.trim();
+return `<article class="slip">
+<div class="schoolhead">${logo}<div><h1>${esc(schoolTitle())}</h1>${motto?`<p>${esc(motto)}</p>`:""}<h2>LEARNER EXAMINATION RESULTS SLIP</h2></div></div>
+<div class="details">
+<div><b>Learner:</b> ${esc(r.learner.full_name)}</div>
+<div><b>Assessment No:</b> ${esc(r.learner.admission_number)}</div>
+<div><b>Class:</b> ${esc(classLabel())}</div>
+<div><b>Academic Year:</b> ${esc(exam.academic_year||$("year").value)}</div>
+<div><b>Examination:</b> ${esc(exam.exam_name||"")}</div>
+<div><b>Term:</b> ${esc(exam.term||"")}</div>
+<div><b>Opening Date:</b> ${esc(exam.opening_date||"Not entered")}</div>
+<div><b>Closing Date:</b> ${esc(exam.closing_date||"Not entered")}</div>
+<div><b>Examination Date:</b> ${esc(exam.exam_date||"Not entered")}</div>
+<div><b>Issue Date:</b> ${issued}</div>
+</div>
+<table><thead><tr><th>SUBJECT</th><th>MARKS</th><th>LEVEL</th><th>PERFORMANCE</th><th>POINTS</th></tr></thead><tbody>${subjectRows}</tbody></table>
+<div class="summary">
+<div><b>Total Marks</b><strong>${r.total.toFixed(1)}</strong></div>
+<div><b>Average</b><strong>${r.average.toFixed(1)}%</strong></div>
+<div><b>Total Points</b><strong>${r.points}</strong></div>
+<div><b>Class Position</b><strong>${r.position} / ${resultRows.length}</strong></div>
+<div><b>Overall Level</b><strong>${overall.level}</strong></div>
+<div><b>Overall Description</b><strong>${overall.meaning}</strong></div>
+</div>
+<div class="key"><b>PERFORMANCE KEY:</b> EE – Exceeding Expectation | ME – Meeting Expectation | AE – Approaching Expectation | BE – Below Expectation</div>
+<div class="remarks"><b>Class Teacher's Remarks:</b><p>${esc($("teacherRemark").value.trim()||" ")}</p></div>
+<div class="remarks"><b>Headteacher's Remarks:</b><p>${esc($("headRemark").value.trim()||" ")}</p></div>
+<div class="signatures"><div>Class Teacher's Signature: ____________________</div><div>Headteacher's Signature: ____________________</div></div>
+<div class="stamparea">${stamp}<span>OFFICIAL SCHOOL STAMP</span></div>
+<p class="footer">AYANET EXAM MANAGER · ${esc(schoolTitle())}</p>
+</article>`;
+}
+function slipDocument(content,title){
+return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${esc(title)}</title>
+<style>
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#17243b;margin:0;padding:18px;background:#fff}
+.slip{max-width:850px;margin:0 auto 25px;border:2px solid #10264b;padding:22px;page-break-after:always;break-after:page}
+.schoolhead{display:flex;align-items:center;justify-content:center;gap:18px;text-align:center;border-bottom:3px solid #b58b2b;padding-bottom:12px}
+.schoolhead h1{font-size:23px;color:#10264b;margin:3px}.schoolhead h2{font-size:17px;margin:8px 0 0}
+.logo{width:85px;height:85px;object-fit:contain}.details{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:16px 0;font-size:13px}
+table{width:100%;border-collapse:collapse;margin:14px 0}th,td{border:1.5px solid #53647b;padding:8px;text-align:center;font-size:12px}th{background:#e9eef6}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.summary div{border:1.5px solid #8998ad;padding:9px;text-align:center}.summary strong{display:block;margin-top:6px;color:#10264b}
+.key{font-size:11px;background:#f1f4f9;padding:9px;margin:12px 0}
+.remarks{margin:12px 0;font-size:13px}.remarks p{border:1px solid #9ba9bd;min-height:38px;padding:8px;margin:5px 0}
+.signatures{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:22px;font-size:12px}
+.stamparea{height:95px;display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:12px;color:#68758a;font-size:11px}
+.stamp{max-width:120px;max-height:90px;object-fit:contain}.footer{text-align:center;border-top:1px solid #ddd;padding-top:8px;font-size:10px;color:#68758a}
+@media print{body{padding:0}.slip{margin:0 auto;border:2px solid #10264b;page-break-after:always;break-after:page}}
+</style></head><body>${content}
+<script>window.onload=()=>setTimeout(()=>window.print(),500);<\/script>
+</body></html>`;
+}
+function openSlip(content,title){
+const w=window.open("","_blank");
+if(!w){msg("Your browser blocked the results window. Please allow pop-ups for this site.",true);return;}
+w.document.open();w.document.write(slipDocument(content,title));w.document.close();
+}
 $("generateResults").onclick=async()=>{
 try{
-await loadLearners();
-resultRows=await computeResults();
-const exam=exams.find(e=>e.id===selectedExam());
-$("resultTitle").innerHTML=`<h3>${esc(exam?.exam_name||"Examination")} — ${esc(classRows.find(c=>c.id===activeClass())?.class_name||"")}</h3><p>${resultRows.length} learners with marks</p>`;
-$("resultHead").innerHTML="<tr><th>Position</th><th>Assessment Number</th><th>Learner Name</th>"+subjects.map(s=>`<th>${esc(s.subject_name)}</th>`).join("")+"<th>Total</th></tr>";
-$("resultBody").innerHTML=resultRows.map(r=>`<tr><td>${r.position}</td><td>${esc(r.learner.admission_number)}</td><td>${esc(r.learner.full_name)}</td>${r.marks.map(m=>`<td>${m===null?"—":m}</td>`).join("")}<td><b>${r.total}</b></td></tr>`).join("");
-msg("Results generated successfully.");
+await loadLearners();resultRows=await computeResults();
+const exam=selectedExamRecord();
+$("resultTitle").innerHTML=`<h3>${esc(exam?.exam_name||"Examination")} — ${esc(classLabel())}</h3><p>${resultRows.length} learners with marks</p>`;
+$("resultHead").innerHTML="<tr><th>Position</th><th>Assessment Number</th><th>Learner Name</th>"+subjects.map(s=>`<th>${esc(s.subject_name)}</th>`).join("")+"<th>Total</th><th>Average</th><th>Level</th></tr>";
+$("resultBody").innerHTML=resultRows.map(r=>`<tr><td>${r.position}</td><td>${esc(r.learner.admission_number)}</td><td>${esc(r.learner.full_name)}</td>${r.marks.map(m=>`<td>${m===null?"—":m}</td>`).join("")}<td><b>${r.total.toFixed(1)}</b></td><td>${r.average.toFixed(1)}%</td><td>${overallGrade(r).level}</td></tr>`).join("");
+$("slipLearner").innerHTML=resultRows.map(r=>`<option value="${r.learner.id}">${esc(r.learner.full_name)} — ${esc(r.learner.admission_number)}</option>`).join("");
+msg("Results generated successfully. Select a learner to create an individual slip.");
 }catch(e){msg(e.message,true);}
 };
-
+$("makeSlip").onclick=()=>{
+const r=resultRows.find(x=>x.learner.id===$("slipLearner").value);
+if(!r){msg("Generate results and select a learner first.",true);return;}
+$("slipPreview").innerHTML="<p>Results slip ready for "+esc(r.learner.full_name)+". Use the button below to open and print it.</p>";
+openSlip(makeSlipHTML(r),"AYANET Results - "+r.learner.full_name);
+};
+$("printAllSlips").onclick=()=>{
+if(!resultRows.length){msg("Generate results first.",true);return;}
+const content=resultRows.map(r=>makeSlipHTML(r)).join("");
+openSlip(content,"AYANET All Learner Results Slips");
+};
 function csvDownload(filename,rows){
 const csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
 const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"});
@@ -544,54 +633,45 @@ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=
 $("downloadResults").onclick=()=>{
 if(!resultRows.length){msg("Generate results first.",true);return;}
 csvDownload("AYANET-Examination-Results.csv",[
-["Position","Assessment Number","Learner",...subjects.map(s=>s.subject_name),"Total"],
-...resultRows.map(r=>[r.position,r.learner.admission_number,r.learner.full_name,...r.marks.map(m=>m??""),r.total])
+["Position","Assessment Number","Learner",...subjects.map(s=>s.subject_name),"Total","Average","Points","Overall Level"],
+...resultRows.map(r=>[r.position,r.learner.admission_number,r.learner.full_name,...r.marks.map(m=>m??""),r.total,r.average.toFixed(1),r.points,overallGrade(r).level])
 ]);
 };
-$("printResults").onclick=()=>{if(!resultRows.length){msg("Generate results first.",true);return;}window.print();};
+$("printResults").onclick=()=>{
+if(!resultRows.length){msg("Generate results first.",true);return;}
+const w=window.open("","_blank");if(!w){msg("Allow pop-ups to print results.",true);return;}
+w.document.write(`<html><head><title>Class Examination Results</title><style>body{font-family:Arial}table{border-collapse:collapse;width:100%}th,td{border:1px solid #555;padding:6px;text-align:center}th{background:#eee}</style></head><body><h2>${esc(schoolTitle())}</h2><h3>${esc(selectedExamRecord()?.exam_name||"Examination")} - ${esc(classLabel())}</h3><table><thead>${$("resultHead").innerHTML}</thead><tbody>${$("resultBody").innerHTML}</tbody></table><script>window.onload=()=>window.print();<\/script></body></html>`);
+w.document.close();
+};
 
 $("projectForm").onsubmit=async e=>{
 e.preventDefault();
 try{
-const name=$("projectName").value.trim();
-if(!name)throw new Error("Enter a project name.");
+const name=$("projectName").value.trim();if(!name)throw new Error("Enter a project name.");
 const {error}=await db.from("school_projects").insert({
-school_id:schoolId,class_id:activeClass(),
-subject_id:$("projectSubject").value||null,
-project_name:name,academic_year:Number($("year").value),
-term:$("projectTerm").value,due_date:$("projectDue").value||null
+school_id:schoolId,class_id:activeClass(),subject_id:$("projectSubject").value||null,
+project_name:name,academic_year:Number($("year").value),term:$("projectTerm").value,due_date:$("projectDue").value||null
 });
-if(error)throw error;
-$("projectForm").reset();await loadProjects();msg("Project created successfully.");
+if(error)throw error;$("projectForm").reset();await loadProjects();msg("Project created successfully.");
 }catch(x){msg(x.message,true);}
 };
-
 $("loadProjectMarks").onclick=async()=>{
 try{
-const pid=$("projectSelect").value;
-if(!pid)throw new Error("Create or select a project.");
+const pid=$("projectSelect").value;if(!pid)throw new Error("Create or select a project.");
 await loadLearners();
-const {data,error}=await db.from("school_project_assessments")
-.select("learner_id,project_mark,teacher_comment,completion_status")
+const {data,error}=await db.from("school_project_assessments").select("learner_id,project_mark,teacher_comment,completion_status")
 .eq("school_id",schoolId).eq("project_id",pid);
-if(error)throw error;
-const map=new Map((data||[]).map(x=>[x.learner_id,x]));
+if(error)throw error;const map=new Map((data||[]).map(x=>[x.learner_id,x]));
 $("projectHead").innerHTML="<tr><th>Learner</th><th>Project Mark / 100</th><th>Teacher Comment</th><th>Status</th></tr>";
 $("projectBody").innerHTML=learners.map(l=>{
 const x=map.get(l.id)||{};
-return `<tr data-learner="${l.id}"><td>${esc(l.full_name)}</td>
-<td><input type="number" min="0" max="100" class="pmark" value="${x.project_mark??""}"></td>
-<td><input class="pcomment" value="${esc(x.teacher_comment||"")}"></td>
-<td><select class="pstatus"><option ${x.completion_status==="Pending"?"selected":""}>Pending</option><option ${x.completion_status==="In Progress"?"selected":""}>In Progress</option><option ${x.completion_status==="Completed"?"selected":""}>Completed</option></select></td></tr>`;
-}).join("");
-msg("Project learners loaded.");
+return `<tr data-learner="${l.id}"><td>${esc(l.full_name)}</td><td><input type="number" min="0" max="100" class="pmark" value="${x.project_mark??""}"></td><td><input class="pcomment" value="${esc(x.teacher_comment||"")}"></td><td><select class="pstatus"><option ${x.completion_status==="Pending"?"selected":""}>Pending</option><option ${x.completion_status==="In Progress"?"selected":""}>In Progress</option><option ${x.completion_status==="Completed"?"selected":""}>Completed</option></select></td></tr>`;
+}).join("");msg("Project learners loaded.");
 }catch(e){msg(e.message,true);}
 };
-
 $("saveProjectMarks").onclick=async()=>{
 try{
-const pid=$("projectSelect").value;
-if(!pid)throw new Error("Select a project.");
+const pid=$("projectSelect").value;if(!pid)throw new Error("Select a project.");
 const rows=[];
 document.querySelectorAll("#projectBody tr").forEach(tr=>{
 const mark=tr.querySelector(".pmark").value.trim();
@@ -599,29 +679,41 @@ if(mark!==""&&(!Number.isFinite(Number(mark))||Number(mark)<0||Number(mark)>100)
 rows.push({school_id:schoolId,project_id:pid,learner_id:tr.dataset.learner,project_mark:mark===""?null:Number(mark),teacher_comment:tr.querySelector(".pcomment").value.trim()||null,completion_status:tr.querySelector(".pstatus").value});
 });
 const {error}=await db.from("school_project_assessments").upsert(rows,{onConflict:"project_id,learner_id"});
-if(error)throw error;
-msg("Project assessments saved.");
+if(error)throw error;msg("Project assessments saved.");
 }catch(e){msg(e.message,true);}
 };
-
 $("projectCsv").onclick=async()=>{
 try{
-const pid=$("projectSelect").value;
-if(!pid)throw new Error("Select a project.");
-const {data,error}=await db.from("school_project_assessments")
-.select("learner_id,project_mark,teacher_comment,completion_status")
+const pid=$("projectSelect").value;if(!pid)throw new Error("Select a project.");
+const {data,error}=await db.from("school_project_assessments").select("learner_id,project_mark,teacher_comment,completion_status")
 .eq("school_id",schoolId).eq("project_id",pid);
-if(error)throw error;
-const map=new Map((data||[]).map(x=>[x.learner_id,x]));
-csvDownload("AYANET-Project-Report.csv",[
-["Learner","Project mark","Teacher comment","Status"],
-...learners.map(l=>{const x=map.get(l.id)||{};return[l.full_name,x.project_mark??"",x.teacher_comment||"",x.completion_status||"Pending"];})
-]);
+if(error)throw error;const map=new Map((data||[]).map(x=>[x.learner_id,x]));
+csvDownload("AYANET-Project-Report.csv",[["Learner","Project mark","Teacher comment","Status"],
+...learners.map(l=>{const x=map.get(l.id)||{};return[l.full_name,x.project_mark??"",x.teacher_comment||"",x.completion_status||"Pending"];})]);
 }catch(e){msg(e.message,true);}
 };
 $("projectPrint").onclick=()=>window.print();
 
-start().catch(e=>msg(e.message,true));
+$("logoFile").onchange=e=>readImage(e.target.files[0],"logo");
+$("stampFile").onchange=e=>readImage(e.target.files[0],"stamp");
+$("saveSlipSettings").onclick=()=>{
+try{
+localStorage.setItem(assetKey("logo"),logoData);
+localStorage.setItem(assetKey("stamp"),stampData);
+localStorage.setItem("ayanet_exam_schoolname_"+schoolId,$("slipSchoolName").value);
+localStorage.setItem("ayanet_exam_motto_"+schoolId,$("schoolMotto").value);
+msg("Results slip settings saved on this browser.");
+}catch(e){msg("Could not save settings. Try smaller logo and stamp images.",true);}
+};
+
+start().then(()=>{
+if(schoolId){
+const savedName=localStorage.getItem("ayanet_exam_schoolname_"+schoolId);
+const savedMotto=localStorage.getItem("ayanet_exam_motto_"+schoolId);
+if(savedName)$("slipSchoolName").value=savedName;
+if(savedMotto)$("schoolMotto").value=savedMotto;
+}
+}).catch(e=>msg(e.message,true));
 </script>
 </body>
 </html>

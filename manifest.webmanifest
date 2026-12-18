@@ -1,5 +1,6 @@
+
 {
-  "background_color": "#f1f4f8",
+  "background_color": "#10264b",
   "dir": "ltr",
   "display": "standalone",
   "name": "AYANET Exam Manager",
@@ -9,5 +10,19 @@
   "start_url": "/ayanet-school-manager/exam-manager.html",
   "theme_color": "#10264b",
   "id": "/ayanet-school-manager/",
-  "description": "AYANET Exam Manager – Manage learners, classes, subjects, examinations, marks, grades and school results with ease."
+  "description": "AYANET Exam Manager – Manage learners, classes, subjects, examinations, marks, grades and school results with ease.",
+  "icons": [
+    {
+      "src": "/ayanet-school-manager/ayanet-exam-manager-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/ayanet-school-manager/ayanet-exam-manager-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
 }
